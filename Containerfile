@@ -141,13 +141,6 @@ RUN for d in variants/PDF/*/ variants/SVG/*/ variants/MIDI/*/; do \
         ln -s ../../../inc "${d%/}/inc"; \
     done
 
-# LilyPond changes directory into the --output directory during compilation,
-# which defeats cwd-relative include resolution; expose the shared inc/
-# directory inside each variant directory so includes resolve absolutely.
-RUN for d in variants/PDF/*/ variants/SVG/*/ variants/MIDI/*/; do \
-        ln -s ../../../inc "${d%/}/inc"; \
-    done
-
 # booklayout/revision.tex stamps the build with `git describe`; synthesize a
 # repository so that it works from a plain source copy.
 RUN rm -rf .git \
