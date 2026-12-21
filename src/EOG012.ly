@@ -53,7 +53,7 @@ notesSoprano = {
 
   << s^\markup { \small \caps "Refrain" }
   \time 6/8
-  \set Timing.measurePosition = #(ly:make-moment -1 8)
+  \partial 8
   \changePitch \patternD { e     | e a a gis a        | b b e, e    | b' b b a b  | cis cis } >>
   \changePitch \patternG { e,    | cis' cis cis b cis | e d d d r   }
   \changePitch \patternH { cis a | b b b r            | a a         | gis gis gis }
