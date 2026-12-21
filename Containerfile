@@ -9,6 +9,24 @@
 ARG LILYPOND_VERSION=2.24.1
 FROM docker.io/jeandeaual/lilypond:${LILYPOND_VERSION} AS lilypond
 
+# LilyPond 2.24.1 converts PostScript to PDF through the `finddevice`
+# operator, which Ghostscript 10 removed. Harvest a pinned Ghostscript 9.53
+# from the archived bullseye; its files are laid over the trixie root below,
+# taking care never to overwrite existing files.
+FROM docker.io/library/debian:bullseye-slim AS ghostscript9
+RUN sed -i '/security/d' /etc/apt/sources.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ghostscript \
+    && rm -rf /var/lib/apt/lists/* \
+    && { dpkg -L ghostscript libgs9 libgs9-common | while IFS= read -r p; do \
+            [ -f "$p" ] && readlink -f "$p"; \
+        done; \
+        ldd /usr/bin/gs /usr/lib/aarch64-linux-gnu/libgs.so.9 \
+            | awk '/=> \//{print $3}' | grep -E '^/(usr/)?lib/' \
+            | xargs -r readlink -f; \
+      } | grep -vE '^/usr/share/(man|doc)/' | sort -u > /tmp/paths \
+    && tar cf /gs9.tar -T /tmp/paths
+
 FROM debian:trixie-slim AS deps
 COPY --from=lilypond /lilypond /lilypond
 ENV PATH "/lilypond/bin:${PATH}"
@@ -39,6 +57,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         id3v2 \
         # Packaging and compression
         zip \
+        rsync \
         zopfli \
         brotli \
         # SVG postprocessing
@@ -47,7 +66,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bc \
         # Rasterizing PDF pages for book metrics
         imagemagick \
-        ghostscript \
         # JavaScript tooling (svgo)
         nodejs \
         npm \
@@ -94,6 +112,20 @@ RUN curl -fsSL -o /tmp/ydp-grand-piano.tar.bz2 \
         /usr/local/share/soundfonts/YDP-GrandPiano.sf2 \
     && rm -rf /tmp/ydp /tmp/ydp-grand-piano.tar.bz2
 
+# Lay the pinned Ghostscript 9 over the trixie root. --ignore-existing keeps
+# every trixie-owned file (libraries, ImageMagick delegate data) intact; the
+# only deliberate overwrite is the gs binary itself.
+COPY --from=ghostscript9 /gs9.tar /gs9.tar
+RUN mkdir /tmp/gs9root \
+    && tar xf /gs9.tar -C /tmp/gs9root \
+    && rsync -a --ignore-existing /tmp/gs9root/ / \
+    && cp /tmp/gs9root/usr/bin/gs /usr/bin/gs \
+    && for d in /usr/share/ghostscript/*/; do \
+           [ -e "${d%/}/iccprofiles" ] || ln -s /usr/share/color/icc/ghostscript "${d%/}/iccprofiles"; \
+       done \
+    && ldconfig \
+    && rm -rf /gs9.tar /tmp/gs9root
+
 FROM deps AS build
 
 WORKDIR /src
@@ -101,6 +133,20 @@ COPY . .
 
 # Point the fluidsynth configurations at the installed soundfont.
 RUN sed -i "s|soundfont\.file\.path\.here\.changem|/usr/local/share/soundfonts/YDP-GrandPiano.sf2|" variants/MP3/*/fluid.cfg
+
+# LilyPond changes directory into the --output directory during compilation,
+# which defeats cwd-relative include resolution; expose the shared inc/
+# directory inside each variant directory so includes resolve absolutely.
+RUN for d in variants/PDF/*/ variants/SVG/*/ variants/MIDI/*/; do \
+        ln -s ../../../inc "${d%/}/inc"; \
+    done
+
+# LilyPond changes directory into the --output directory during compilation,
+# which defeats cwd-relative include resolution; expose the shared inc/
+# directory inside each variant directory so includes resolve absolutely.
+RUN for d in variants/PDF/*/ variants/SVG/*/ variants/MIDI/*/; do \
+        ln -s ../../../inc "${d%/}/inc"; \
+    done
 
 # booklayout/revision.tex stamps the build with `git describe`; synthesize a
 # repository so that it works from a plain source copy.
