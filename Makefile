@@ -282,13 +282,13 @@ PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += --pdf
 PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly
 	@mkdir -p $(@D)
 	@echo "[ PDF ] $*.pdf"
-	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=PDF/$* $<
+	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=$(CURDIR)/PDF/$* $(CURDIR)/$<
 
 SVG/%.svg: LYOPTS += --svg
 SVG/%.svg: src/$$(*F).ly
 	@mkdir -p $(@D)
 	@echo "[ SVG ] $@"
-	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/SVG/$(*D) --output=SVG/$* $<
+	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/SVG/$(*D) --output=$(CURDIR)/SVG/$* $(CURDIR)/$<
 	xmlstarlet ed --inplace -N svg=http://www.w3.org/2000/svg --delete /svg:svg/@width --delete /svg:svg/@height $@
 	(xmlstarlet sel -N svg=http://www.w3.org/2000/svg --template --value-of '/svg:svg/@viewBox' $@ | (read _ _ w _; echo $$w); inkscape --query-y --query-height $@) | \
         (   read w; read y; read h ; \
@@ -317,7 +317,7 @@ MIDI/%.midi: LYOPTS += --define-default=eog-midi-permitted
 MIDI/%.midi: src/$$(*F).ly
 	@mkdir -p $(@D)
 	@echo "[ MIDI ] $*.midi"
-	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/$(@D) --output=MIDI/$* $<
+	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/$(@D) --output=$(CURDIR)/MIDI/$* $(CURDIR)/$<
 
 %.gz: %
 	@echo "[ GZIP ] $@"
