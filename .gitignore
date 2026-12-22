@@ -43,3 +43,5 @@ booklayout/leather-green-50.jpg
 variants/*/*/override/override-EOG*.ily
 booklayout/ebook.pdf
 booklayout/ebook_index.tex
+
+viewer/data/
