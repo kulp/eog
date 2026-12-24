@@ -112,7 +112,9 @@ sub _check
         (my $ap = $test) =~ s/$apos/'/go;
         if ($test =~ /^_+$/) {
             return "";
-        } elsif ($spell->check($ap)) {
+        } elsif ($spell->check($ap) or $spell->check($ap =~ s/'s\z//r)) {
+            # A possessive clitic such as the one in "glory's" is not in the
+            # dictionary, so also accept the word when its base form is.
             return $test;
         } else {
             push @unknown, $word;
