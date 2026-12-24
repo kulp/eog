@@ -6,7 +6,8 @@ FROM debian:bullseye-slim AS base
 COPY --from=lilypond /lilypond /lilypond
 ENV PATH "/lilypond/bin:${PATH}"
 
-RUN apt update
+RUN sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|' /etc/apt/sources.list && \
+  apt update
 # See https://github.com/jeandeaual/docker-lilypond/blob/b9ccedde161cf7258844c9b9c5a17d37b64887c9/Dockerfile#L77
 RUN \
   apt-get install -y --no-install-recommends \
