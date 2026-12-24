@@ -146,7 +146,7 @@ $(PDFS:%=deps/%.d) $(SVGS:%=deps/%.d) $(MIDIS:%=deps/%.d): deps/%.d: src/$$(base
 vanilla: $(LYS:%.ly=MIDI/vanilla/%.midi)
 MIDI/vanilla/%.midi: MIDI/default/%.midi
 	mkdir -p $(@D)
-	midish -b <<<'import "$<"; export "$@"'
+	echo 'import "$<"; export "$@"' | midish -b
 CLOBBERFILES += $(LYS:%.ly=MIDI/vanilla/%.midi)
 
 # I would like to use long (`--` style) options to fluidsynth, but that
@@ -156,8 +156,8 @@ WAV/%.wav: MIDI/vanilla/$$(*F).midi
 	mkdir -p $(@D)
 	fluidsynth -F $@ -T wav -f variants/MP3/$(*D)/fluid.cfg $<
 
-MP3/%.mp3: hymnnumber = $$(< PDF/eogsized/$(HEADER_BASE).hymnnumber)
-$(VARIANTS_MP3:%=MP3/%/EOGa%.mp3): hymnnumber = $$(( $(PRIMARY_FILE_COUNT) + $$(< PDF/eogsized/$(HEADER_BASE).hymnnumber) ))
+MP3/%.mp3: hymnnumber = $$(cat PDF/eogsized/$(HEADER_BASE).hymnnumber)
+$(VARIANTS_MP3:%=MP3/%/EOGa%.mp3): hymnnumber = $$(( $(PRIMARY_FILE_COUNT) + $$(cat PDF/eogsized/$(HEADER_BASE).hymnnumber) ))
 
 MP3/%.mp3: HEADER_BASE = $(basename $(*F))
 MP3/%.mp3: LAMEOPTS += --id3v2-only
@@ -178,7 +178,7 @@ $(LYRICAL_MP3S): MP3/%.mp3: WAV/$$(*D)/$$(*F).wav TXT/latinized/$$(basename $$(*
 	@echo "[ MP3 ] $@"
 	mkdir -p $(@D)
 	lame $(LAMEOPTS) $< $@
-	id3v2 --id3v2-only --USLT "$$(< $(filter %.txt,$^))" $@
+	id3v2 --id3v2-only --USLT "$$(cat $(filter %.txt,$^))" $@
 
 $(ADDL_MP3S): MP3/%.mp3: WAV/$$(*D)/$$(*F).wav $$(foreach h,$(ADDL_HEADERS),PDF/eogsized/$$(*F).$$h)
 	@echo "[ MP3 ] $@"
