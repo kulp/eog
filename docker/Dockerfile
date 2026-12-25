@@ -1,10 +1,10 @@
 ARG LILYPOND_VERSION=2.24.1
 
-FROM jeandeaual/lilypond:$LILYPOND_VERSION as lilypond
+FROM jeandeaual/lilypond:$LILYPOND_VERSION AS lilypond
 
 FROM debian:bullseye-slim AS base
 COPY --from=lilypond /lilypond /lilypond
-ENV PATH "/lilypond/bin:${PATH}"
+ENV PATH="/lilypond/bin:${PATH}"
 
 RUN sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|' /etc/apt/sources.list && \
   apt update
@@ -42,8 +42,14 @@ RUN apt install \
     liblingua-stem-perl \
     libperl6-slurp-perl \
     libregexp-common-perl \
+    libtext-aspell-perl \
     libtext-trim-perl \
     -y # end of list
+
+# Install tectonic
+ARG TECTONIC_VERSION=0.17.0
+RUN apt install -y curl
+RUN curl --location https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-$(uname -m)-unknown-linux-musl.tar.gz | tar -C /usr/bin --extract --gzip
 
 # Disable a security workaround for Ghostscript:
 # (see https://stackoverflow.com/a/59193253)
