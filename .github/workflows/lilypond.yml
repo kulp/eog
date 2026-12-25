@@ -12,9 +12,7 @@ on:
 env:
   MAKEFLAGS: --jobs=4
   LILYPOND_VERSION: 2.24.1
-  # TODO Update TECTONIC_VERSION to 0.15.0 once OpenSSL 3.0 is in the Docker
-  # image:
-  TECTONIC_VERSION: 0.14.1
+  TECTONIC_VERSION: 0.17.0
   VARIANTS_PDF: eogsized
 jobs:
   build:
