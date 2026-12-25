@@ -28,13 +28,10 @@ jobs:
         with:
           context: .
           file: docker/Dockerfile
-          build-args: LILYPOND_VERSION=${{ env.LILYPOND_VERSION }}
+          build-args: |
+            LILYPOND_VERSION=${{ env.LILYPOND_VERSION }}
+            TECTONIC_VERSION=${{ env.TECTONIC_VERSION }}
           tags: my-lilydock:${{ env.LILYPOND_VERSION }}
-      - uses: wtfjoke/setup-tectonic@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          tectonic-version: ${{ env.TECTONIC_VERSION }}
-      - run: cp -f "$(command -v tectonic)" "${{ github.workspace }}/tectonic"
       - name: Build PDFs
         uses: addnab/docker-run-action@v3
         with:
@@ -46,7 +43,7 @@ jobs:
           image: my-lilydock:${{ env.LILYPOND_VERSION }}
           run: |
             git config --global --add safe.directory '*' &&
-            make --environment-overrides booklayout/toplevel.pdf SKIP_SPELLCHECK=1 TECTONIC=${{ github.workspace }}/tectonic
+            make --environment-overrides booklayout/toplevel.pdf SKIP_SPELLCHECK=1
       - uses: actions/upload-artifact@v7
         with:
           name: pdfs
