@@ -1,10 +1,10 @@
 ARG LILYPOND_VERSION=2.24.1
 
-FROM jeandeaual/lilypond:$LILYPOND_VERSION as lilypond
+FROM jeandeaual/lilypond:$LILYPOND_VERSION AS lilypond
 
 FROM debian:bullseye-slim AS base
 COPY --from=lilypond /lilypond /lilypond
-ENV PATH "/lilypond/bin:${PATH}"
+ENV PATH="/lilypond/bin:${PATH}"
 
 RUN sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|' /etc/apt/sources.list && \
   apt update
