@@ -42,6 +42,7 @@ RUN apt install \
     liblingua-stem-perl \
     libperl6-slurp-perl \
     libregexp-common-perl \
+    libtext-aspell-perl \
     libtext-trim-perl \
     -y # end of list
 
