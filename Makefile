@@ -289,6 +289,9 @@ CLOBBERFILES += $(foreach h,$(HEADERS),$(LYS:%.ly=PDF/*/%.$h))
 # header files were dumped when there were no active `\layout{ }` blocks)
 PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += $(HEADERS:%=--header=%)
 PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += --pdf
+# Render PDFs through the new Cairo backend, which writes PDF directly and
+# thereby drops the Ghostscript detour of the default PostScript backend.
+PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += -dbackend=cairo
 PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly
 	@mkdir -p $(@D)
 	@echo "[ PDF ] $*.pdf"
