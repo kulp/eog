@@ -46,6 +46,11 @@ RUN apt install \
     libtext-trim-perl \
     -y # end of list
 
+# Install tectonic
+ARG TECTONIC_VERSION=0.17.0
+RUN apt install -y curl
+RUN curl --location https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-$(uname -m)-unknown-linux-musl.tar.gz | tar -C /usr/bin --extract --gzip
+
 # Disable a security workaround for Ghostscript:
 # (see https://stackoverflow.com/a/59193253)
 RUN sed -i '/PDF/{/rights=.*none/d}' /etc/ImageMagick*/policy.xml
