@@ -1,9 +1,9 @@
-FROM debian:trixie-slim AS base
+FROM debian:forky-slim AS base
 
 RUN apt update
 
 # Avoid installing heavy TeX dependencies.
-RUN apt install -y --no-install-recommends lilypond=2.24.4-5
+RUN apt install -y --no-install-recommends lilypond=2.26.0-3
 
 # Install dependencies for book build:
 RUN apt install --no-install-recommends \
