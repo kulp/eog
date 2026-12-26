@@ -201,7 +201,7 @@ check_src:
 check_pdf: PDF/eogsized/EOG302.pdf
 	pdftotext -raw -layout -nopgbrk PDF/eogsized/EOG302.pdf - | grep --quiet "5 The Bible tells us He will come"
 check_book: book
-	[[ $$(pdfinfo booklayout/toplevel.pdf | grep Pages: | (read a b ; echo $$b)) = $(TOTAL_PAGE_COUNT) ]]
+	[ $$(pdfinfo booklayout/toplevel.pdf | grep Pages: | (read a b ; echo $$b)) = $(TOTAL_PAGE_COUNT) ]
 
 CLOBBERFILES += metrics/
 metrics/%.metrics: PDF/eogsized/%.pdf | metrics
