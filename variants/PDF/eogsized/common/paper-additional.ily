@@ -41,3 +41,16 @@ scoreTitleMarkup = \markup {
 bookTitleMarkup = \markup { }
 oddHeaderMarkup = \markup { }
 evenHeaderMarkup = \markup { }
+
+% Set margins to accommodate differences between LilyPond 2.24 and 2.26.
+% From https://lilypond.org/doc/v2.26/Documentation/changes/major-changes-in-lilypond
+% there are slightly different values from the ones that pass `make check_book`.
+top-margin = 3\mm       % 5\mm per docs
+bottom-margin = 4\mm    % 6\mm per docs
+top-system-spacing.basic-distance = 1
+top-markup-spacing.basic-distance = 0
+left-margin = 6\mm      % 10\mm per docs
+right-margin = 6\mm     % 10\mm per docs
+inner-margin = 10\mm
+outer-margin = 20\mm
+binding-offset = 0\mm

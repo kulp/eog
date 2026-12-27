@@ -3,9 +3,7 @@ FROM debian:trixie-slim AS base
 RUN apt update
 
 # Avoid installing heavy TeX dependencies.
-# EOG083 draws its star marks in DejaVu Sans; without it fontconfig falls
-# back to URW Base 35, which lacks U+2605, and typesetting aborts.
-RUN apt install -y --no-install-recommends lilypond=2.24.4-5 fonts-dejavu-core
+RUN apt install -y --no-install-recommends lilypond=2.24.4-5
 
 # Install dependencies for book build:
 RUN apt install --no-install-recommends \

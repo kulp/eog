@@ -22,3 +22,5 @@ onlyEogMusic = #(define-music-function (notes)
     (markup? markup?) ; param types
     (interpret-markup layout props mup-yes))
 
+
+\include "star-markup.ily"

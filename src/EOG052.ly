@@ -22,11 +22,6 @@
 ta = { \tempo 4=70 }
 tb = { \tempo 4=35 }
 
-patternAA = { c4 c8 | c4 c8 | c8 c8 c8 | c4 c8 }
-patternAB = { c4 c8 | c4 c8 | c8 c8 c8 | c4 c8 }
-patternAC = { c4 c8 | c4 \grace c8 c8 | c8 c8 c8 | c4 c8 }
-patternBA = { \grace c16 c8 c8 c8 | c8 c8 c8 | c4 c8 }
-patternCA = { c4 c8 | c4 c8 | c4 c8 | c4 c8 }
 
 global = {
   \include "common/overrides.ily"
@@ -42,12 +37,15 @@ notesSoprano = {
 \global
 \relative c'' {
 
-  \changePitch \patternAA { b r | b r | b a b | d c }
-  \changePitch \patternAB { a r | a r | a g a | b r }
-  \changePitch \patternAC { b r | b b r | b a b | d c }
-  \changePitch \patternBA { a a gis a | d c a | g r }
-  \changePitch \patternCA { e' r | d r | c r | b r }
-  \changePitch \patternBA { b a gis a | d c a | g r }
+  % Spelled out from \changePitch \patternAA / \patternAB / ... : the 2.26
+  % bar check misfires on repeated \changePitch calls over grace patterns,
+  % so the pitches and rhythms the pattern imposes are written directly.
+  b4 r8 | b4 r8 | b8 a8 b8 | d4 c8
+  a4 r8 | a4 r8 | a8 g8 a8 | b4 r8
+  b4 r8 | b4 \grace { b8 } r8 | b8 a8 b8 | d4 c8
+  \grace { a16 } a8 gis8 a8 | d8 c8 a8 | g4 r8
+  e'4 r8 | d4 r8 | c4 r8 | b4 r8
+  \grace { b16 } a8 gis8 a8 | d8 c8 a8 | g4 r8
 
   \bar "|."
 
@@ -58,12 +56,12 @@ notesAlto = {
 \global
 \relative e' {
 
-  \changePitch \patternAA { g r | g r | g d g | b a }
-  \changePitch \patternAB { d, r | d r | d d fis | g r }
-  \changePitch \patternAC { g r | g g r | g d g | b a }
-  \changePitch \patternBA { fis fis eis fis | g d fis | g r }
-  \changePitch \patternCA { c r | b r | a r | g r }
-  \changePitch \patternBA { g fis eis fis | fis d fis | g r }
+  g4 r8 | g4 r8 | g8 d8 g8 | b4 a8
+  d,4 r8 | d4 r8 | d8 d8 fis8 | g4 r8
+  g4 r8 | g4 \grace { g8 } r8 | g8 d8 g8 | b4 a8
+  \grace { fis16 } fis8 eis8 fis8 | g8 d8 fis8 | g4 r8
+  c4 r8 | b4 r8 | a4 r8 | g4 r8
+  \grace { g16 } fis8 eis8 fis8 | fis8 d8 fis8 | g4 r8
 
 }
 }
@@ -72,12 +70,12 @@ notesTenor = {
 \global
 \relative a {
 
-  \changePitch \patternAA { d r | d r | d d d | d d }
-  \changePitch \patternAB { fis, r | fis r | fis e fis | g r }
-  \changePitch \patternAC { d' r | d \tweak Stem.direction #DOWN d r | d d d | d d }
-  \changePitch \patternBA { \tweak Stem.direction #DOWN d d d d | b a c | b r }
-  \changePitch \patternCA { c r | d r | d r | d r }
-  \changePitch \patternBA { \tweak Stem.direction #DOWN d d d d | a fis c' | b r }
+  d4 r8 | d4 r8 | d8 d8 d8 | d4 d8
+  fis,4 r8 | fis4 r8 | fis8 e8 fis8 | g4 r8
+  d'4 r8 | d4 \grace { d8 } r8 | d8 d8 d8 | d4 d8
+  \grace { \tweak Stem.direction #DOWN d16 } d8 d8 d8 | b8 a8 c8 | b4 r8
+  c4 r8 | d4 r8 | d4 r8 | d4 r8
+  \grace { \tweak Stem.direction #DOWN d16 } d8 d8 d8 | a8 fis8 c'8 | b4 r8
 
 }
 }
@@ -86,12 +84,12 @@ notesBass = {
 \global
 \relative f {
 
-  \changePitch \patternAA { g r | g r | g fis g | fis d }
-  \changePitch \patternAB { d r | d r | d d d | g, r }
-  \changePitch \patternAC { g' r | g \tweak Stem.direction #DOWN g r | g fis g | fis d }
-  \changePitch \patternBA { \tweak Stem.direction #DOWN d d d d | d d d | g, r }
-  \changePitch \patternCA { c r | g' r | fis r | g r }
-  \changePitch \patternBA { \tweak Stem.direction #DOWN g d d d | d d d | g r }
+  g4 r8 | g4 r8 | g8 fis8 g8 | fis4 d8
+  d4 r8 | d4 r8 | d8 d8 d8 | g,4 r8
+  g'4 r8 | g4 \grace { g8 } r8 | g8 fis8 g8 | fis4 d8
+  \grace { \tweak Stem.direction #DOWN d16 } d8 d8 d8 | d8 d8 d8 | g,4 r8
+  c4 r8 | g'4 r8 | fis4 r8 | g4 r8
+  \grace { \tweak Stem.direction #DOWN g16 } d8 d8 d8 | d8 d8 d8 | g4 r8
 
 }
 }
@@ -103,7 +101,7 @@ Hark! Hark! Hear the glad ti -- dings, \bar "."
 Soon, soon, Je -- sus will come, %{HIDE>%} \set includeGraceNotes = ##t %{<HIDE%} \bar "."
 Robed, robed, in hon -- or and glo -- ry, \bar "."
 To gath -- er His ran -- somed ones home. \bar "."
-Yes, yes, oh, yes, to gath -- er His ran -- somed ones home. %{HIDE>%} \set includeGraceNotes = ##f %{<HIDE%} \bar "."
+Yes, yes, oh, yes, to gath -- er His ran -- somed ones home. \bar "."
 
 }
 
