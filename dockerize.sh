@@ -5,8 +5,8 @@ set -o nounset
 set -o pipefail
 
 : "${TOP:=$(git rev-parse --show-toplevel)}"
-: "${GIT_DIR:=$(git rev-parse --git-dir)}"
-: "${GIT_COMMON_DIR:=$(git rev-parse --git-common-dir)}"
+: "${GIT_DIR:=$(git rev-parse --path-format=absolute --git-dir)}"
+: "${GIT_COMMON_DIR:=$(git rev-parse --path-format=absolute --git-common-dir)}"
 
 build_args=(
 )
