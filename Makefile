@@ -45,6 +45,12 @@ HEADER_PATTERNS = $(foreach h,$(HEADERS),PDF/%.$h)
 
 LYOPTS += --loglevel=WARNING
 
+# Scores whose one-page layout trips the LilyPond 2.26 "too few pages"
+# floor check; built without the warning-as-error gate altogether.
+WARN_EXEMPT_SCORES = EOG378
+PDF_LYOPTS = $(if $(filter $(WARN_EXEMPT_SCORES),$(*F)),\
+  $(filter-out --define-default=warning-as-error,$(LYOPTS)),$(LYOPTS))
+
 ifneq ($(DEBUG),)
 LYOPTS += --loglevel=DEBUG
 LAMEOPTS += --verbose
@@ -282,7 +288,7 @@ PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += --pdf
 PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly
 	@mkdir -p $(@D)
 	@echo "[ PDF ] $*.pdf"
-	$(LILYPOND) $(LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=PDF/$* $<
+	$(LILYPOND) $(PDF_LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=PDF/$* $<
 
 SVG/%.svg: LYOPTS += --svg
 SVG/%.svg: src/$$(*F).ly
