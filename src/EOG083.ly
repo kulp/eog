@@ -143,7 +143,7 @@ notesBassB = {
 Refrain = \lyricmode {
 
 %LYRICS Everlasting glory
-%{HIDE>%} { \override LyricText.font-size = #-0.5 \override Lyrics.LyricText.font-shape = #'italic } \markup{{\super{\override #'(font-family . "DejaVu Sans") ★}}Ev} -- er -- last -- ing glo -- ry %{<HIDE%} \bar "."
+%{HIDE>%} { \override LyricText.font-size = #-0.5 \override Lyrics.LyricText.font-shape = #'italic } \markup{{\super{\starMark}}Ev} -- er -- last -- ing glo -- ry %{<HIDE%} \bar "."
 Un -- to Je --  sus be! \bar "."
 Sing a -- loud the sto -- ry \bar "."
 Of His vic -- to -- ry! \bar "."
@@ -160,7 +160,7 @@ Of His vic -- to -- ry! \bar "|."
 How He left the splen -- dor \bar "."
 Of His home on high, \bar "."
 Came in love so ten -- der, \bar "."
-On the cross to \markup{ die.{\super{\override #'(font-family . "DejaVu Sans") ★}}} \bar "."
+On the cross to \markup{ die.{\super{\starMark}}} \bar "."
 
 }
 
@@ -174,7 +174,7 @@ Praise to Him be giv -- en,
 Je -- sus, meek and low -- ly,
 Came the lost to save;
 He the Vic -- tim ho -- ly
-Tri -- umphed o’er the \markup{ grave.{\super{\override #'(font-family . "DejaVu Sans") ★}}}
+Tri -- umphed o’er the \markup{ grave.{\super{\starMark}}}
 
 }
 
@@ -188,7 +188,7 @@ Van -- quished e’en the tomb!
 Burst its i -- ron por -- tal,
 Rolled a -- way the stone,
 Rose in life im -- mor -- tal
-To the Fa -- ther’s \markup{ throne.{\super{\override #'(font-family . "DejaVu Sans") ★}}%{workaround for weird bug in getlyrics.pl%}}
+To the Fa -- ther’s \markup{ throne.{\super{\starMark}}%{workaround for weird bug in getlyrics.pl%}}
 
 }
 
@@ -202,7 +202,7 @@ Own His right -- ful sway!
 Sing a -- loud, and nev -- er
 Cease to spread His fame;
 Tri -- umph, now and ev -- er,
-In the Sav -- iour’s \markup{ name.{\super{\override #'(font-family . "DejaVu Sans") ★}}}
+In the Sav -- iour’s \markup{ name.{\super{\starMark}}}
 
 }
 
