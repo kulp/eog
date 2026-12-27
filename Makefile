@@ -212,7 +212,11 @@ check_book: book
 CLOBBERFILES += metrics/
 metrics/%.metrics: PDF/eogsized/%.pdf | metrics
 	@echo "[ METRICS ] $@"
-	identify -format "%P %@\n" $< > $@
+	@# Split the pages with Ghostscript before identifying them: the container
+	@# ImageMagick's PDF delegate undercounts pages on some LilyPond PDFs.
+	@g=$(@D)/.split-$(*F); rm -f $$g-*; \
+	gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -sOutputFile=$$g-%03d.pdf $< >/dev/null 2>&1; \
+	identify -format "%P %@\n" $$g-* > $@; rm -f $$g-*
 
 CLOBBERFILES += booklayout/book.tex booklayout/book.aux booklayout/book.log
 booklayout/book.tex: $(LYS:%.ly=metrics/%.metrics) | $(LYS:%.ly=PDF/eogsized/%.pdf)
