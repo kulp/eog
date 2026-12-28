@@ -37,6 +37,25 @@ print-first-page-number = ##f
        (markup markedup)
        ))))
 
+% LilyPond 2.26 changed \fill-line to distribute its glue evenly instead of
+% proportionally, which pushed the composer off the right edge and the
+% subtitle off center whenever the poet or composer name was long. Lay the
+% row out explicitly instead: poet at the left, composer flush right, and
+% the subtitle centered on the full line width, as in 2.24.
+#(define-markup-command
+    (poet-sub-composer layout props poet sub composer)
+    (markup? markup? markup?)
+    (let* ((lw (ly:output-def-lookup layout 'line-width))
+           (poet-st (interpret-markup layout props poet))
+           (sub-st (interpret-markup layout props sub))
+           (comp-st (interpret-markup layout props composer))
+           (cw (interval-length (ly:stencil-extent comp-st X)))
+           (sw (interval-length (ly:stencil-extent sub-st X))))
+      (ly:stencil-add
+        (ly:stencil-add
+          (ly:stencil-translate poet-st (cons 0 -2.0))
+          (ly:stencil-translate sub-st (cons (/ (- lw sw) 2) 0.7)))
+        (ly:stencil-translate comp-st (cons (- lw cw)  -2.0)))))
 scoreTitleMarkup = \markup {
   \override #'(baseline-skip . 3.5)
   \column {
@@ -49,11 +68,10 @@ scoreTitleMarkup = \markup {
           \null
         }
       }
-      \fill-line {
-        \lower #2.0 \fromproperty #'header:poet
-        \raise #0.7 \smaller \bold \mysubtitle
-        \lower #2.0 \fromproperty #'header:composer
-      }
+      \poet-sub-composer
+        \fromproperty #'header:poet
+        \smaller \bold \mysubtitle
+        \fromproperty #'header:composer
     }
   }
 }
