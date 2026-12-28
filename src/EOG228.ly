@@ -183,6 +183,13 @@ For -- ev -- er sat -- is -- fied!
   >>
   \layout {
     \include "common/layout.ily"
+    % LilyPond 2.26 tightened the default LyricSpace minimum, letting a
+    % syllable whose note falls in the next system spill onto this
+    % system's lyric line. Restore the 2.24 spacing.
+    \context {
+      \Lyrics
+      \override LyricSpace.minimum-distance = #1.6
+    }
   }
   #(cond ((ly:get-option 'eog-midi-permitted) #{ \midi{
     \include "common/midi.ily"
