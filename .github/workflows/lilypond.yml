@@ -41,7 +41,7 @@ jobs:
           image: my-lilydock
           run: |
             git config --global --add safe.directory '*' &&
-            make --environment-overrides booklayout/toplevel.pdf SKIP_SPELLCHECK=1
+            make --environment-overrides check_book SKIP_SPELLCHECK=1
       - uses: actions/upload-artifact@v7
         with:
           name: pdfs
