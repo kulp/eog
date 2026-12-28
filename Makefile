@@ -293,7 +293,7 @@ PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += --pdf
 # Render PDFs through the new Cairo backend, which writes PDF directly and
 # thereby drops the Ghostscript detour of the default PostScript backend.
 PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += -dbackend=cairo
-PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly
+PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly override-$$(*F).ily
 	@mkdir -p $(@D)
 	@echo "[ PDF ] $*.pdf"
 	$(LILYPOND) $(PDF_LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=PDF/$* $<
