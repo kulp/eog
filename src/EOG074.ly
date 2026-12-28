@@ -174,7 +174,7 @@ wordsC = \markuplist {
 
     \vspace #0.5
 
-    \fontsize #0.3 \fill-line {
+    \fontsize #0.3 \verse-and-note
       \hcenter-in #35
       \center-column {
         \vspace #1
@@ -184,8 +184,6 @@ wordsC = \markuplist {
         }
       }
       \line{ \bold 3 \column { \wordsC } }
-      \null
-    }
   }
 }
 
