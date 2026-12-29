@@ -24,3 +24,4 @@ onlyEogMusic = #(define-music-function (notes)
 
 
 \include "star-markup.ily"
+\include "verse-and-note.ily"
