@@ -11,7 +11,6 @@ on:
       - master
 env:
   MAKEFLAGS: --jobs=4
-  LILYPOND_VERSION: 2.24.1
   TECTONIC_VERSION: 0.17.0
   VARIANTS_PDF: eogsized
 jobs:
@@ -29,9 +28,8 @@ jobs:
           context: .
           file: docker/Dockerfile
           build-args: |
-            LILYPOND_VERSION=${{ env.LILYPOND_VERSION }}
             TECTONIC_VERSION=${{ env.TECTONIC_VERSION }}
-          tags: my-lilydock:${{ env.LILYPOND_VERSION }}
+          tags: my-lilydock
       - name: Build PDFs
         uses: addnab/docker-run-action@v3
         with:
@@ -40,10 +38,10 @@ jobs:
             --workdir ${{ github.workspace }}
             --env MAKEFLAGS
             --env VARIANTS_PDF
-          image: my-lilydock:${{ env.LILYPOND_VERSION }}
+          image: my-lilydock
           run: |
             git config --global --add safe.directory '*' &&
-            make --environment-overrides booklayout/toplevel.pdf SKIP_SPELLCHECK=1
+            make --environment-overrides check_book SKIP_SPELLCHECK=1
       - uses: actions/upload-artifact@v7
         with:
           name: pdfs

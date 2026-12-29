@@ -242,6 +242,7 @@ CLEANFILES += booklayout/ebook_index.tex
 booklayout/ebook_index.tex: scripts/make_ebook_index.pl
 	$(realpath $<) > $@
 booklayout/ebook.pdf: booklayout/ebook.tex booklayout/letterbook.tex booklayout/ebook_index.tex
+booklayout/ebook.pdf: $(foreach f,metrical first,booklayout/$f_insert.tex)
 booklayout/ebook.pdf: $(LYS:%.ly=PDF/letter/%.pdf)
 booklayout/toplevel.pdf: $(foreach f,metrical first gospel children,booklayout/$f_insert.tex)
 
@@ -292,7 +293,7 @@ PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += --pdf
 # Render PDFs through the new Cairo backend, which writes PDF directly and
 # thereby drops the Ghostscript detour of the default PostScript backend.
 PDF/%.pdf $(HEADER_PATTERNS): LYOPTS += -dbackend=cairo
-PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly
+PDF/%.pdf $(HEADER_PATTERNS): src/$$(*F).ly override-$$(*F).ily
 	@mkdir -p $(@D)
 	@echo "[ PDF ] $*.pdf"
 	$(LILYPOND) $(PDF_LYOPTS) --include=$(CURDIR)/variants/PDF/$(*D) --output=PDF/$* $<
