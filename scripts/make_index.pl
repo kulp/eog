@@ -3,7 +3,6 @@ use strict;
 use warnings;
 
 use CGI qw(:standard); # just for HTML shortcuts
-use File::Basename qw(basename dirname);
 use HTML::Entities qw(encode_entities);
 use List::MoreUtils qw(uniq);
 
@@ -15,23 +14,29 @@ sub get_key ($$)
     return $val;
 }
 
-my %globs = (
-        PDF  => [ glob "PDF/*/*.pdf"   ],
-        MP3  => [ glob "MP3/*/*.mp3"   ],
-        TXT  => [ glob "TXT/*/*.txt"   ],
-        MIDI => [ glob "MIDI/*/*.midi" ],
+# The directory names under a variant family, e.g. variants/PDF -> eogsized letter.
+sub subdirs ($)
+{
+    my ($d) = @_;
+    opendir my $dh, $d or return ();
+    return sort grep { -d "$d/$_" && $_ !~ /^\.\.?$/ } readdir $dh;
+}
+
+my %cols = (
+        PDF  => [ subdirs("variants/PDF") ],
+        MP3  => [ subdirs("variants/MP3") ],
+        TXT  => [ "default", "latinized" ],
+        MIDI => [ (subdirs("variants/MIDI")), "vanilla" ],
     );
 
 my @srcs     = glob "src/EOG???.ly";
 my @lists    = glob "*.m3u";
-my %exts     = map { uc, lc } keys %globs;
-my @dirs     = sort keys %globs;
+my %exts     = map { uc, lc } keys %cols;
+my @dirs     = sort keys %cols;
 my @stems    = uniq sort map m#(\w+)\.ly#, @srcs;
-my %variants = map { $_ => [ uniq sort map basename(dirname($_)), @{ $globs{$_} } ] } @dirs;
-my %vcount   = map { $_ => scalar @{ $variants{$_} } } keys %variants;
+my %vcount   = map { $_ => scalar @{ $cols{$_} } } keys %cols;
 
 my $basic = 379;
-my $total = $basic + 8;
 
 sub safe ($)
 {
@@ -82,14 +87,12 @@ print
             ),
             Tr({ -class => "realhead" },
                 (map th($_), qw(No. Title Poet Composer Tune)),
-                (map th({ -class => "nosort" }, $_), map @{ $variants{$_} }, @dirs),
+                (map th({ -class => "nosort" }, $_), map { @{ $cols{$_} } } @dirs),
             ),
         ),
         tbody(
             (map {
                 my $stem = $_;
-                my $src      = "src/$stem.ly";
-
                 my $title    = get_key $stem => "title";
                 my $poet     = get_key $stem => "poet";
                 my $composer = get_key $stem => "composer";
@@ -100,6 +103,10 @@ print
                 my ($addl, $int) = $stem =~ /EOG(a?)0*(\d+)$/;
                 my $order = ($addl ? $basic : 0) + $int;
 
+                # The lyric text files are built for the standard hymns only
+                # (STD_LYS), so the additions get no text cells.
+                my $has_txt = $stem !~ /^EOGa/;
+
                 Tr(
                     th({ -class => "index", customkey => $order     } , "$addl$int"),
                     td({ -class => "title", customkey => $safetitle } , safe($title)),
@@ -108,11 +115,13 @@ print
                     td({ -class => "tunename"                       } , safe($tunename)),
                     (map { my $dir = $_; map {
                         my $where = "$dir/$_/$stem.$exts{$dir}";
-                        td({ -class => "link" }, (-e $where) ? a({ -href => $where }, $dir) : ""),
-                    } @{ $variants{$dir} } } @dirs),
+                        td({ -class => "link" },
+                           ($dir ne "TXT" || $has_txt)
+                            ? a({ -href => $where }, $dir)
+                            : ""),
+                    } @{ $cols{$dir} } } @dirs),
                 );
             } @stems),
         ),
     ),
     end_html;
-

@@ -105,7 +105,14 @@ EOG_midi_pdf.zip: $(PDFS) $(MIDIS) README.txt
 # MP3 generation in this Makefile.
 index: vanilla index.html
 CLEANFILES += index.html
-index.html: pdf midi mp3 m3u latin ebook
+# make_index.pl computes the files it indexes from src/ and variants/, so the
+# links do not depend on built artifacts. It does read each hymn's
+# title/poet/composer/tunename from the PDF/eogsized header dumps, so declare
+# those as prerequisites: make builds them (alongside the PDFs) before the
+# index is regenerated.
+INDEX_HEADER_FILES = $(foreach h,title poet composer tunename,\
+    $(addprefix PDF/eogsized/,$(addsuffix .$h,$(LYS:.ly=))))
+index.html: scripts/make_index.pl $(INDEX_HEADER_FILES)
 	@echo "[ HTML ] $@"
 	scripts/make_index.pl > $@
 
